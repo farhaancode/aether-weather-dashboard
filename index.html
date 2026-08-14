@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether | Premium Weather Intelligence</title>
+    <meta name="description" content="A premium, production-grade Weather Intelligence Dashboard with AI Insights.">
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Material Symbols for generic icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
+        rel="stylesheet" />
+</head>
+
+<body>
+    <div class="aurora-bg" id="app-bg"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <!-- Weather Animations -->
+    <div id="weather-anim-container"></div>
+
+    <!-- Landing Page View -->
+    <div id="landing-view" class="landing-view view-active">
+        <!-- Landing Nav -->
+        <nav class="landing-nav glass-panel">
+            <div class="brand">
+                <span class="material-symbols-outlined">storm</span>
+                <h1>Aether</h1>
+            </div>
+            <div class="nav-links">
+                <button id="landing-geo-btn" class="pro-btn" title="Use Current Location">
+                    <span class="material-symbols-outlined">my_location</span>
+                    Current Location
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="hero-section">
+            <div class="hero-content">
+                <div class="hero-animation">
+                    <div class="sun"></div>
+                    <div class="cloud cloud-back"></div>
+                    <div class="cloud cloud-front"></div>
+                </div>
+                
+                <div class="search-wrapper" id="landing-search-wrapper">
+                    <div class="hero-search glass-panel">
+                        <span class="material-symbols-outlined">search</span>
+                        <input type="text" id="landing-search-input" placeholder="Enter your city..." autocomplete="off">
+
+                        <button id="landing-search-btn">
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </button>
+                    </div>
+                    <ul class="suggestions-dropdown" id="landing-suggestions"></ul>
+                </div>
+            </div>
+        </header>
+
+        <!-- Professional Map Showcase -->
+        <section id="map-showcase" class="map-showcase glass-panel">
+            <div class="map-header">
+                <h2>Live Global Radar</h2>
+                <p>Interactive weather mapping powered by advanced telemetry and real-time data.</p>
+            </div>
+            <div class="map-container">
+                <iframe width="100%" height="100%" src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=°C&metricWind=km/h&zoom=3&overlay=wind&product=ecmwf&level=surface" frameborder="0" title="Live Weather Map"></iframe>
+            </div>
+        </section>
+    </div>
+
+    <!-- Dashboard View -->
+    <div class="app-container view-hidden" id="dashboard-view">
+        <!-- Mobile Header (Visible only on mobile) -->
+        <div class="mobile-header glass-panel">
+            <div class="brand" id="mobile-brand-btn" style="cursor: pointer;">
+                <span class="material-symbols-outlined">storm</span>
+                <h1>Aether</h1>
+            </div>
+            <button id="mobile-menu-btn" class="icon-btn">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar glass-panel" id="sidebar">
+            <div class="brand" id="sidebar-brand-btn" style="cursor: pointer;" title="Back to Home">
+                <span class="material-symbols-outlined">storm</span>
+                <h1>Aether</h1>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-section">
+                    <h3>Favorites</h3>
+                    <ul id="favorites-list">
+                        <!-- Favorites go here -->
+                    </ul>
+                </div>
+                <div class="nav-section">
+                    <h3>Recent Searches</h3>
+                    <ul id="recent-list">
+                        <!-- Recent go here -->
+                    </ul>
+                </div>
+            </nav>
+            <button class="location-btn" id="geo-btn">
+                <span class="material-symbols-outlined">my_location</span>
+                Current Location
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar glass-panel">
+                <div class="search-wrapper" id="dashboard-search-wrapper">
+                    <div class="search-box">
+                        <span class="material-symbols-outlined">search</span>
+                        <input type="text" id="search-input" placeholder="Search for a city..." autocomplete="off">
+
+                    </div>
+                    <ul class="suggestions-dropdown" id="dashboard-suggestions"></ul>
+                </div>
+                <!-- Mobile overlay for sidebar -->
+                <div class="sidebar-overlay" id="sidebar-overlay"></div>
+                <div class="header-controls">
+                    <div class="clock" id="live-clock">--:-- --</div>
+                    <div class="date" id="live-date">--- --, ----</div>
+
+                    <div class="unit-toggle">
+                        <input type="checkbox" id="unit-checkbox" class="toggle-checkbox">
+                        <label for="unit-checkbox" class="toggle-label">
+                            <span class="unit-c">°C</span>
+                            <span class="unit-f">°F</span>
+                            <div class="toggle-ball"></div>
+                        </label>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Loading Skeleton -->
+            <div id="loading-state" class="loading-state hidden">
+                <div class="spinner"></div>
+                <p>Fetching weather intelligence...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="error-state hidden glass-panel">
+                <span class="material-symbols-outlined error-icon">error</span>
+                <h2 id="error-message">City not found</h2>
+                <button id="retry-btn">Retry</button>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="dashboard fade-in hidden">
+                <!-- Hero Section -->
+                <section class="hero-card glass-panel">
+                    <div class="hero-top">
+                        <div class="location-info">
+                            <h2 id="city-name">--</h2>
+                            <p id="country-name">--</p>
+                        </div>
+                        <button class="favorite-btn" id="add-favorite-btn" aria-label="Add to favorites">
+                            <span class="material-symbols-outlined" id="fav-icon">favorite_border</span>
+                        </button>
+                    </div>
+                    <div class="hero-weather">
+                        <img id="weather-icon" src="" alt="Weather icon" class="weather-icon-large floating-anim">
+                        <div class="temp-display">
+                            <h1 id="current-temp">--°</h1>
+                            <p id="weather-desc">--</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AI Weather Assistant Card -->
+                <section class="ai-card glass-panel">
+                    <div class="ai-header">
+                        <span class="material-symbols-outlined ai-icon">smart_toy</span>
+                        <h3>AI Weather Assistant</h3>
+                    </div>
+
+                    <div id="ai-loading" class="ai-state">
+                        <div class="ai-pulse"></div>
+                        <p>Analyzing weather patterns to generate insights...</p>
+                    </div>
+
+                    <div id="ai-error" class="ai-state hidden">
+                        <span class="material-symbols-outlined error-text" style="margin-right: 8px;">error</span>
+                        <p class="error-text">Unable to reach AI Assistant.</p>
+                    </div>
+
+                    <div id="ai-content" class="ai-content hidden">
+                        <p id="ai-summary" class="ai-summary">--</p>
+                        <div class="ai-suggestions">
+                            <div class="ai-badge">
+                                <span class="material-symbols-outlined">directions_run</span>
+                                <span id="ai-activity">--</span>
+                            </div>
+                            <div class="ai-badge">
+                                <span class="material-symbols-outlined">checkroom</span>
+                                <span id="ai-clothing">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Insights Grid -->
+                <section class="insights-grid">
+                    <div class="insight-card glass-panel">
+                        <div class="insight-header">
+                            <span class="material-symbols-outlined">thermostat</span>
+                            <h4>Feels Like</h4>
+                        </div>
+                        <h3 id="feels-like">--°</h3>
+                    </div>
+                    <div class="insight-card glass-panel">
+                        <div class="insight-header">
+                            <span class="material-symbols-outlined">humidity_percentage</span>
+                            <h4>Humidity</h4>
+                        </div>
+                        <h3 id="humidity">--%</h3>
+                    </div>
+                    <div class="insight-card glass-panel">
+                        <div class="insight-header">
+                            <span class="material-symbols-outlined">air</span>
+                            <h4>Wind</h4>
+                        </div>
+                        <h3 id="wind-speed">--</h3>
+                        <p class="insight-sub" id="wind-dir">--</p>
+                    </div>
+                    <div class="insight-card glass-panel">
+                        <div class="insight-header">
+                            <span class="material-symbols-outlined">compress</span>
+                            <h4>Pressure</h4>
+                        </div>
+                        <h3 id="pressure">-- hPa</h3>
+                    </div>
+                    <div class="insight-card glass-panel">
+                        <div class="insight-header">
+                            <span class="material-symbols-outlined">visibility</span>
+                            <h4>Visibility</h4>
+                        </div>
+                        <h3 id="visibility">-- km</h3>
+                    </div>
+                    <div class="insight-card glass-panel">
+                        <div class="insight-header">
+                            <span class="material-symbols-outlined">routine</span>
+                            <h4>Sun</h4>
+                        </div>
+                        <div class="sun-times">
+                            <p>↑ <span id="sunrise">--:--</span></p>
+                            <p>↓ <span id="sunset">--:--</span></p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Forecast Chart -->
+                <section class="chart-section glass-panel">
+                    <h3>Temperature Trend (Next 24h)</h3>
+                    <div class="chart-container">
+                        <canvas id="temp-chart"></canvas>
+                    </div>
+                </section>
+
+                <!-- Hourly Forecast -->
+                <section class="hourly-section glass-panel">
+                    <h3>Hourly Forecast</h3>
+                    <div class="hourly-container" id="hourly-forecast">
+                        <!-- Hourly items injected via JS -->
+                    </div>
+                </section>
+
+                <!-- Daily Forecast -->
+                <section class="daily-section glass-panel">
+                    <h3>5-Day Forecast</h3>
+                    <div class="daily-container" id="daily-forecast">
+                        <!-- Daily items injected via JS -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Mouse Glow -->
+    <div id="mouse-glow" class="mouse-glow"></div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
